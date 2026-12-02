@@ -378,7 +378,7 @@ body.soft dialog .acts{border-radius:0}
     <div class="quick"><button class="btn" id="lkSoft">Doux</button><button class="btn" id="lkClassic">Classique</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 26 nov. 09h40</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 2 déc. 13h30</p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -456,7 +456,7 @@ let dragId = null;
 
 function render() {
   applyName();
-  if ((!SYN.refresh || synOpened) && (tidyDays() | dueSweep() | recHorizon())) save();
+  if ((!SYN.refresh || synOpened) && (carryOver() | tidyDays() | dueSweep() | recHorizon())) save();
   const sel = $('sel');
   sel.innerHTML = '';
   [...S.boards].filter(b => !b.date || b.id === S.cur || (b.date >= shiftDay(todayKey(), -2) && b.date <= shiftDay(todayKey(), 3))).sort((a, b) => (a.date ? 1 : 0) - (b.date ? 1 : 0) || (a.date || '').localeCompare(b.date || '')).forEach(b => sel.append(h('option', { value: b.id }, bname(b))));
@@ -986,6 +986,32 @@ function recMatch(t, date) {
 }
 /* ménage : on garde l'avant-veille, la veille, aujourd'hui et les 3 jours suivants */
 function shiftDay(key, n) { const d = new Date(key + 'T00:00'); d.setDate(d.getDate() + n); return ymd(d.getFullYear(), d.getMonth(), d.getDate()); }
+// Cartes non terminées des jours passés : elles passent automatiquement au tableau du jour
+function carryOver() {
+  const today = todayKey();
+  const moves = [];
+  S.boards.forEach(b => {
+    if (!b.date || b.date >= today) return;
+    const dc = doneColOf(b);
+    b.cols.forEach((col, i) => {
+      if (col === dc) return;
+      col.cards.forEach(k => {
+        if (k.done || k.recId || k.dueOf) return;
+        if (k.due && k.due > b.date) return;   // les échéances ont leur propre mécanisme
+        moves.push({ b, col, i, k });
+      });
+    });
+  });
+  if (!moves.length) return false;
+  const t = dayBoard(today);
+  moves.forEach(({ col, i, k }) => {
+    col.cards = col.cards.filter(x => x !== k);
+    const nm = (col.name || '').trim().toLowerCase();
+    const dest = t.cols.find(c => (c.name || '').trim().toLowerCase() === nm) || t.cols[Math.min(i, t.cols.length - 1)] || t.cols[0];
+    dest.cards.push(k);
+  });
+  return true;
+}
 function tidyDays() {
   const today = todayKey(), oldest = shiftDay(today, -2), newest = shiftDay(today, 3);
   let changed = false;
