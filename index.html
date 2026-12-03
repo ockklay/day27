@@ -315,10 +315,17 @@ header h1::before{content:"";flex:0 0 38px}
 .synBtn:hover{background:rgba(255,255,255,.35)}
 .synBtn.spin svg{animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
+/* ===== Ambiance de Noël ===== */
+#snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;display:none}
+body.noel #snow{display:block}
+#snow i{position:absolute;top:-24px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'><g id='a'><path d='M0 0V-10M0 -6L-3 -9M0 -6L3 -9M0 -3L-2 -5M0 -3L2 -5'/></g><use href='%23a' transform='rotate(60)'/><use href='%23a' transform='rotate(120)'/><use href='%23a' transform='rotate(180)'/><use href='%23a' transform='rotate(240)'/><use href='%23a' transform='rotate(300)'/></svg>") center/contain no-repeat;filter:drop-shadow(0 0 1.5px rgba(40,70,110,.75));animation:snowfall linear infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate3d(0,-5vh,0) rotate(0)}50%{transform:translate3d(var(--dx),55vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--dx)*-.6),108vh,0) rotate(360deg)}}
+body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,255,255,.7)}
 #wp{position:fixed;left:0;top:0;width:100%;height:130vh;z-index:-1;pointer-events:none;background-color:#1a283c;background-repeat:no-repeat;background-size:cover;background-position:center}
 </style>
 </head>
 <body>
+<div id="snow" aria-hidden="true"></div>
 <header>
   <h1><input id="appName" class="appName" maxlength="24" spellcheck="false" autocomplete="off" aria-label="Nom de l'appli" title="Clique pour changer le nom de l'appli"><button id="synBtn" class="synBtn" type="button" aria-label="Synchroniser" title="Synchroniser maintenant"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.1"/><path d="M20 4v7h-7"/></svg></button></h1>
   <select id="sel" aria-label="Tableau actif"></select>
@@ -383,9 +390,11 @@ header h1::before{content:"";flex:0 0 38px}
     <div id="synBox"></div>
     <p class="hint" style="margin-top:20px">Apparence</p>
     <div class="quick"><button class="btn" id="lkSoft">Doux</button><button class="btn" id="lkClassic">Classique</button></div>
+    <p class="hint" style="margin-top:12px">Ambiance de Noël</p>
+    <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 3 déc. 07h50</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 3 déc. 09h05</p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1130,6 +1139,23 @@ const BG = [
 ];
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const paintNoel = () => {
+  const on = lsGet('tableau-noel') === 'on';
+  document.body.classList.toggle('noel', on);
+  $('nlOn').classList.toggle('main', on); $('nlOff').classList.toggle('main', !on);
+  const sn = $('snow');
+  if (on && !sn.children.length) {
+    const n = window.innerWidth < 600 ? 28 : 46;
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('i'), z = 10 + Math.random() * 14;
+      f.style.cssText = 'left:' + (Math.random() * 100) + '%;width:' + z + 'px;height:' + z + 'px;opacity:' + (.7 + Math.random() * .3) + ';animation-duration:' + (9 + Math.random() * 12) + 's;animation-delay:-' + (Math.random() * 20) + 's;--dx:' + ((Math.random() * 60) - 30) + 'px';
+      sn.append(f);
+    }
+  }
+};
+$('nlOn').onclick = () => { lsSet('tableau-noel', 'on'); paintNoel(); };
+$('nlOff').onclick = () => { lsSet('tableau-noel', 'off'); paintNoel(); };
+paintNoel();
 const paintLook = () => {
   const soft = (lsGet('tableau-look') || 'soft') !== 'classic';
   document.body.classList.toggle('soft', soft);
