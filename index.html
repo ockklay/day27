@@ -394,7 +394,7 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 3 déc. 09h05</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 4 déc. 08h45</p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -986,6 +986,15 @@ function syncRec(c) {
   const before = sig(t), after = sig({ unit: editRule.unit, every: editRule.every, until: editRule.until, days: [...editDays] });
   if (before !== after && t.unit) { purgeRec(t.id, c); t.made = []; }
   Object.assign(t, { t: c.t, d: c.d, c: c.c, url: c.url, urg: !!c.urg, min: c.min || 0, subs: (c.subs || []).map(x => ({ t: x.t })), days: [...editDays], unit: editRule.unit, every: editRule.every, until: editRule.until });
+  const eb = board();
+  if (eb && eb.date) S.boards.forEach(b => {
+    if (!b.date || b.date <= eb.date) return;
+    b.cols.forEach(col => col.cards.forEach(k => {
+      if (k.recId !== t.id || k.done) return;
+      Object.assign(k, { t: t.t, d: t.d, url: t.url, urg: t.urg, min: t.min });
+      if ((t.subs || []).length) k.subs = freshSubs(t.subs); else delete k.subs;
+    }));
+  });
 }
 function recMatch(t, date) {
   if (date < t.start || (t.until && date > t.until)) return false;
@@ -1085,6 +1094,16 @@ function dueSweep() {
     });
     // champs à jour dans les copies
     live.forEach(m => { const x = m.k; if (x !== k && !x.done && (x.t !== k.t || x.d !== k.d || x.url !== k.url || x.urg !== k.urg || x.min !== k.min)) { Object.assign(x, { t: k.t, d: k.d, url: k.url, urg: k.urg, min: k.min }); changed = true; } });
+    // sous-tâches : ce qui est fait un jour se retrouve le lendemain
+    const cloneSubs = a => (a || []).map(x => ({ id: x.id, t: x.t, d: !!x.d }));
+    const chain = live.slice().sort((p, q) => (p.b.date < q.b.date ? -1 : 1));
+    for (let i = 1; i < chain.length; i++) {
+      const prev = chain[i - 1].k, x = chain[i].k;
+      if (x.done || chain[i].b.date < today) continue;
+      if (JSON.stringify(cloneSubs(prev.subs)) !== JSON.stringify(cloneSubs(x.subs))) {
+        const ns = cloneSubs(prev.subs); if (ns.length) x.subs = ns; else delete x.subs; changed = true;
+      }
+    }
     if (stop) return;
     // création des copies manquantes
     const last = k.due < addDays(today, 3) ? k.due : addDays(today, 3);
@@ -1093,7 +1112,7 @@ function dueSweep() {
     for (; d <= last; d = addDays(d, 1)) {
       if (have.has(d) || (k.dueMade || []).includes(d)) continue;
       const nb = dayBoard(d), todo = findCol(nb, 'à faire') || findCol(nb, 'a faire') || nb.cols[0];
-      todo.cards.push({ id: uid(), t: k.t, d: k.d, c: k.c, due: k.due, url: k.url, urg: k.urg, min: k.min, dueOf: k.id, subs: freshSubs(k.subs) });
+      todo.cards.push({ id: uid(), t: k.t, d: k.d, c: k.c, due: k.due, url: k.url, urg: k.urg, min: k.min, dueOf: k.id, subs: cloneSubs(((live.filter(m => m.b.date < d).sort((p, q) => (p.b.date < q.b.date ? -1 : 1)).pop() || {}).k || k).subs) });
       (k.dueMade = k.dueMade || []).push(d); changed = true;
     }
   });
