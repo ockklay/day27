@@ -278,6 +278,9 @@ header h1{width:100%;margin:0;text-align:center}
 .subs{display:flex;flex-direction:column;gap:6px}
 .subs .sub{display:flex;align-items:center;gap:8px}
 .subs .sub input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}
+.subs .sub .grip{flex:none;width:20px;height:30px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:#555;opacity:.65}
+.subs .sub .grip:active{cursor:grabbing}
+.subs .sub.drag{background:rgba(255,255,255,.75);border-radius:10px;box-shadow:0 4px 14px rgba(10,20,40,.22)}
 .subs .sub input[type=text]{flex:1;min-width:0}
 .subs .sub.on input[type=text]{text-decoration:line-through;opacity:.6}
 .subs .sub .x{flex:none}
@@ -406,7 +409,7 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 4 déc. 10h10</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 5 déc. 11h45</p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -634,8 +637,20 @@ function paintSubs() {
   editSubs.forEach((sb, i) => {
     const ck = h('input', { type: 'checkbox', 'aria-label': 'Sous-tâche faite' }); ck.checked = sb.d;
     const tx = h('input', { type: 'text', value: sb.t, 'aria-label': 'Sous-tâche' });
-    const row = h('div', { class: 'sub' + (sb.d ? ' on' : '') }, ck, tx,
-      h('button', { class: 'x', type: 'button', title: 'Supprimer la sous-tâche', onclick: () => { editSubs.splice(i, 1); paintSubs(); } }, '×'));
+    const grip = h('span', { class: 'grip', title: 'Glisser pour changer l’ordre', 'aria-label': 'Déplacer la sous-tâche' });
+    grip.innerHTML = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2.5" cy="3" r="1.6"/><circle cx="7.5" cy="3" r="1.6"/><circle cx="2.5" cy="8" r="1.6"/><circle cx="7.5" cy="8" r="1.6"/><circle cx="2.5" cy="13" r="1.6"/><circle cx="7.5" cy="13" r="1.6"/></svg>';
+    const row = h('div', { class: 'sub' + (sb.d ? ' on' : '') }, grip, ck, tx,
+      h('button', { class: 'x', type: 'button', title: 'Supprimer la sous-tâche', onclick: () => { editSubs.splice(editSubs.indexOf(sb), 1); paintSubs(); } }, '×'));
+    grip.addEventListener('pointerdown', e => {
+      e.preventDefault(); row.classList.add('drag');
+      const move = ev => {
+        const rows = [...box.children], others = rows.filter(r => r !== row), cur = rows.indexOf(row);
+        const to = others.filter(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 < ev.clientY; }).length;
+        if (to !== cur) { box.insertBefore(row, others[to] || null); const it = editSubs.splice(editSubs.indexOf(sb), 1)[0]; editSubs.splice(to, 0, it); }
+      };
+      const end = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end); paintSubs(); };
+      document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+    });
     ck.addEventListener('change', () => { sb.d = ck.checked; row.classList.toggle('on', sb.d); });
     tx.addEventListener('input', () => { sb.t = tx.value; });
     box.append(row);
