@@ -336,6 +336,17 @@ body.noel #snow{display:block}
 #snow i{position:absolute;top:-24px;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round'><g id='a'><path d='M0 0V-10M0 -6L-3 -9M0 -6L3 -9M0 -3L-2 -5M0 -3L2 -5'/></g><use href='%23a' transform='rotate(60)'/><use href='%23a' transform='rotate(120)'/><use href='%23a' transform='rotate(180)'/><use href='%23a' transform='rotate(240)'/><use href='%23a' transform='rotate(300)'/></svg>") center/contain no-repeat;filter:drop-shadow(0 0 1.5px rgba(40,70,110,.75));animation:snowfall linear infinite;will-change:transform}
 @keyframes snowfall{0%{transform:translate3d(0,-5vh,0) rotate(0)}50%{transform:translate3d(var(--dx),55vh,0) rotate(180deg)}100%{transform:translate3d(calc(var(--dx)*-.6),108vh,0) rotate(360deg)}}
 body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,255,255,.7)}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lrow label{margin:0}
+.phWrap{margin:6px 0 4px}
+.phWrap img{display:block;max-width:100%;max-height:110px;object-fit:cover;border-radius:10px;cursor:pointer;border:1px solid rgba(0,0,0,.2)}
+.phBtn{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(60,80,110,.35);background:rgba(255,255,255,.55);color:#222;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.phBtn:hover{background:#fff}
+.phMini{display:block;width:30px;height:30px;flex:none;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid rgba(0,0,0,.2)}
+.phIc{display:inline-flex;align-items:center;vertical-align:middle}
+#pv{max-width:94vw;text-align:center}
+#pv img{max-width:86vw;max-height:68vh;border-radius:14px;display:block;margin:0 auto 14px}
+.pvActs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #wp{position:fixed;left:0;top:0;width:100%;height:130vh;z-index:-1;pointer-events:none;background-color:#1a283c;background-repeat:no-repeat;background-size:cover;background-position:center}
 </style>
 </head>
@@ -366,8 +377,9 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
   <input type="text" id="eT">
   <div class="colField"><label for="eCol">Colonne</label>
   <select id="eCol"></select></div>
-  <label for="eD">Description</label>
+  <div class="lrow"><label for="eD">Description</label><button class="phBtn" id="eDph" type="button" title="Ajouter une photo" aria-label="Ajouter une photo"></button></div>
   <textarea id="eD"></textarea>
+  <div id="eDimg" class="phWrap"></div>
   <label>Sous-tâches</label>
   <div id="eSubs" class="subs"></div>
   <div class="subadd"><input type="text" id="eSubNew" placeholder="Ajouter une sous-tâche…" enterkeyhint="done"><button class="btn" id="eSubAdd" type="button" aria-label="Ajouter la sous-tâche">+</button></div>
@@ -409,7 +421,7 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 5 déc. 11h45</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 5 déc. 17h30</p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -442,6 +454,7 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
   <div class="acts"><button class="btn main" id="askOk">OK</button><button class="btn" id="askNo">Annuler</button></div>
 </dialog>
 
+<dialog id="pv"><img id="pvI" alt="Photo"><div class="pvActs"><button class="btn" id="pvChg" type="button">Changer</button><button class="btn" id="pvDel" type="button">Retirer</button><button class="btn main" id="pvX" type="button">Fermer</button></div></dialog>
 <dialog id="dup">
   <b>Dupliquer cette carte</b>
   <p class="hint">Choisis un ou plusieurs jours : la carte est copiée dans « À faire » du tableau de chaque jour.</p>
@@ -581,6 +594,7 @@ function cardEl(col, card) {
   if (card.urg && !card.done) meta.unshift(h('span', { class: 'urg' }, 'Urgent'));
   if (card.subs && card.subs.length) meta.push(h('span', { class: 'cprog' }, '☑ ' + card.subs.filter(x => x.d).length + '/' + card.subs.length));
   if (card.d) meta.push(h('span', {}, 'Description'));
+  if (card.img || (card.subs || []).some(x => x.img)) { const pi = h('span', { class: 'phIc', title: 'Photo' }); pi.innerHTML = CAM.replace(/width="17" height="17"/, 'width="14" height="14"'); meta.push(pi); }
   if (card.recId) meta.push(h('span', {}, '↻ Répété'));
   const url = normUrl(card.url);
   if (url) {
@@ -626,11 +640,48 @@ function openCard(col, card) {
   editRule = rt ? { unit: rt.unit || 'week', every: rt.every || 1, until: rt.until || '' } : { unit: 'week', every: 1, until: '' };
   editPurge = false;
   paintDows();
-  editSubs = (card.subs || []).map(x => ({ id: x.id || uid(), t: x.t, d: !!x.d }));
+  editSubs = (card.subs || []).map(x => ({ id: x.id || uid(), t: x.t, d: !!x.d, img: x.img || '' }));
+  editImg = card.img || ''; paintDImg();
   subsWasAll = editSubs.length > 0 && editSubs.every(x => x.d);
   $('eSubNew').value = ''; paintSubs();
   $('dlg').showModal();
 }
+const CAM = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const phIn = h('input', { type: 'file', accept: 'image/*', style: 'display:none' }); document.body.append(phIn);
+function shrinkPhoto(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const r = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL('image/jpeg', 0.7));
+    };
+    im.onerror = rej; im.src = u;
+  });
+}
+function pickPhoto(cb) {
+  phIn.value = '';
+  phIn.onchange = async () => {
+    const f = phIn.files[0]; if (!f) return;
+    try { cb(await shrinkPhoto(f)); } catch (e) { toast('Cette photo ne peut pas être lue.'); }
+  };
+  phIn.click();
+}
+function viewPhoto(src, change, remove) {
+  $('pvI').src = src;
+  $('pvChg').onclick = () => { $('pv').close(); change(); };
+  $('pvDel').onclick = () => { $('pv').close(); remove(); };
+  $('pvX').onclick = () => $('pv').close();
+  $('pv').showModal();
+}
+var editImg = '';
+$('eDph').innerHTML = CAM;
+function paintDImg() {
+  const box = $('eDimg'); box.innerHTML = '';
+  if (editImg) box.append(h('img', { src: editImg, alt: 'Photo de la description', onclick: () => viewPhoto(editImg, () => pickPhoto(d => { editImg = d; paintDImg(); }), () => { editImg = ''; paintDImg(); }) }));
+}
+$('eDph').onclick = () => pickPhoto(d => { editImg = d; paintDImg(); });
 var editSubs = [], subsWasAll = false;
 function paintSubs() {
   const box = $('eSubs'); box.innerHTML = '';
@@ -639,7 +690,12 @@ function paintSubs() {
     const tx = h('input', { type: 'text', value: sb.t, 'aria-label': 'Sous-tâche' });
     const grip = h('span', { class: 'grip', title: 'Glisser pour changer l’ordre', 'aria-label': 'Déplacer la sous-tâche' });
     grip.innerHTML = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor"><circle cx="2.5" cy="3" r="1.6"/><circle cx="7.5" cy="3" r="1.6"/><circle cx="2.5" cy="8" r="1.6"/><circle cx="7.5" cy="8" r="1.6"/><circle cx="2.5" cy="13" r="1.6"/><circle cx="7.5" cy="13" r="1.6"/></svg>';
-    const row = h('div', { class: 'sub' + (sb.d ? ' on' : '') }, grip, ck, tx,
+    const setImg = d => { sb.img = d; paintSubs(); };
+    const ph = sb.img
+      ? h('img', { class: 'phMini', src: sb.img, alt: 'Photo', onclick: () => viewPhoto(sb.img, () => pickPhoto(setImg), () => setImg('')) })
+      : h('button', { class: 'phBtn', type: 'button', title: 'Ajouter une photo', 'aria-label': 'Ajouter une photo', onclick: () => pickPhoto(setImg) });
+    if (!sb.img) ph.innerHTML = CAM;
+    const row = h('div', { class: 'sub' + (sb.d ? ' on' : '') }, grip, ck, tx, ph,
       h('button', { class: 'x', type: 'button', title: 'Supprimer la sous-tâche', onclick: () => { editSubs.splice(editSubs.indexOf(sb), 1); paintSubs(); } }, '×'));
     grip.addEventListener('pointerdown', e => {
       e.preventDefault(); row.classList.add('drag');
@@ -662,14 +718,15 @@ function addSub() {
 }
 $('eSubAdd').onclick = addSub;
 $('eSubNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSub(); } });
-const freshSubs = a => (a || []).map(x => ({ id: uid(), t: x.t, d: false }));
+const freshSubs = a => (a || []).map(x => x.img ? { id: uid(), t: x.t, d: false, img: x.img } : { id: uid(), t: x.t, d: false });
 function applyEdit() {
   const c = editing.card;
   c.min = Math.max(0, parseFloat($('eM').value) || 0);
   delete c._new;
   c.t = $('eT').value.trim() || c.t || 'Sans titre'; c.d = $('eD').value; c.due = $('eU').value; c.c = '#111111'; c.url = $('eL').value.trim(); c.urg = $('eUr').checked;
   { const v = $('eSubNew').value.trim(); if (v) { editSubs.push({ id: uid(), t: v, d: false }); $('eSubNew').value = ''; } }
-  c.subs = editSubs.filter(x => x.t.trim()).map(x => ({ id: x.id, t: x.t.trim(), d: !!x.d }));
+  c.subs = editSubs.filter(x => x.t.trim()).map(x => x.img ? { id: x.id, t: x.t.trim(), d: !!x.d, img: x.img } : { id: x.id, t: x.t.trim(), d: !!x.d });
+  if (editImg) c.img = editImg; else delete c.img;
   if (!c.subs.length) delete c.subs;
   else if (!subsWasAll && c.subs.every(x => x.d) && !c.done) $('eK').checked = true;
   syncRec(c);
@@ -966,7 +1023,7 @@ $('dGo').onclick = () => {
   applyEdit();
   keys.forEach(k => {
     const b = dayBoard(k), todo = findCol(b, 'à faire') || findCol(b, 'a faire') || b.cols[0];
-    todo.cards.push({ id: uid(), t: src.t, d: src.d, c: src.c, due: k, url: src.url || '', urg: !!src.urg, min: src.min || 0, subs: freshSubs(src.subs) });
+    todo.cards.push({ id: uid(), t: src.t, d: src.d, c: src.c, due: k, url: src.url || '', urg: !!src.urg, min: src.min || 0, img: src.img, subs: freshSubs(src.subs) });
   });
   $('dup').close(); save(); render();
   toast('Carte dupliquée sur ' + keys.length + (keys.length > 1 ? ' jours' : ' jour'));
@@ -1037,13 +1094,14 @@ function syncRec(c) {
   const sig = r => JSON.stringify([r.unit, r.every, r.until || '', [...(r.days || [])].sort()]);
   const before = sig(t), after = sig({ unit: editRule.unit, every: editRule.every, until: editRule.until, days: [...editDays] });
   if (before !== after && t.unit) { purgeRec(t.id, c); t.made = []; }
-  Object.assign(t, { t: c.t, d: c.d, c: c.c, url: c.url, urg: !!c.urg, min: c.min || 0, subs: (c.subs || []).map(x => ({ t: x.t })), days: [...editDays], unit: editRule.unit, every: editRule.every, until: editRule.until });
+  Object.assign(t, { t: c.t, d: c.d, c: c.c, url: c.url, urg: !!c.urg, min: c.min || 0, img: c.img, subs: (c.subs || []).map(x => x.img ? { t: x.t, img: x.img } : { t: x.t }), days: [...editDays], unit: editRule.unit, every: editRule.every, until: editRule.until });
   const eb = board();
   if (eb && eb.date) S.boards.forEach(b => {
     if (!b.date || b.date <= eb.date) return;
     b.cols.forEach(col => col.cards.forEach(k => {
       if (k.recId !== t.id || k.done) return;
       Object.assign(k, { t: t.t, d: t.d, url: t.url, urg: t.urg, min: t.min });
+      if (t.img) k.img = t.img; else delete k.img;
       if ((t.subs || []).length) k.subs = freshSubs(t.subs); else delete k.subs;
     }));
   });
@@ -1147,7 +1205,7 @@ function dueSweep() {
     // champs à jour dans les copies
     live.forEach(m => { const x = m.k; if (x !== k && !x.done && (x.t !== k.t || x.d !== k.d || x.url !== k.url || x.urg !== k.urg || x.min !== k.min)) { Object.assign(x, { t: k.t, d: k.d, url: k.url, urg: k.urg, min: k.min }); changed = true; } });
     // sous-tâches : ce qui est fait un jour se retrouve le lendemain
-    const cloneSubs = a => (a || []).map(x => ({ id: x.id, t: x.t, d: !!x.d }));
+    const cloneSubs = a => (a || []).map(x => x.img ? { id: x.id, t: x.t, d: !!x.d, img: x.img } : { id: x.id, t: x.t, d: !!x.d });
     const chain = live.slice().sort((p, q) => (p.b.date < q.b.date ? -1 : 1));
     for (let i = 1; i < chain.length; i++) {
       const prev = chain[i - 1].k, x = chain[i].k;
@@ -1164,7 +1222,7 @@ function dueSweep() {
     for (; d <= last; d = addDays(d, 1)) {
       if (have.has(d) || (k.dueMade || []).includes(d)) continue;
       const nb = dayBoard(d), todo = findCol(nb, 'à faire') || findCol(nb, 'a faire') || nb.cols[0];
-      todo.cards.push({ id: uid(), t: k.t, d: k.d, c: k.c, due: k.due, url: k.url, urg: k.urg, min: k.min, dueOf: k.id, subs: cloneSubs(((live.filter(m => m.b.date < d).sort((p, q) => (p.b.date < q.b.date ? -1 : 1)).pop() || {}).k || k).subs) });
+      todo.cards.push({ id: uid(), t: k.t, d: k.d, c: k.c, due: k.due, url: k.url, urg: k.urg, min: k.min, dueOf: k.id, img: k.img, subs: cloneSubs(((live.filter(m => m.b.date < d).sort((p, q) => (p.b.date < q.b.date ? -1 : 1)).pop() || {}).k || k).subs) });
       (k.dueMade = k.dueMade || []).push(d); changed = true;
     }
   });
@@ -1192,7 +1250,7 @@ function applyRec(b) {
     if (!recMatch(t, b.date) || (b.gen || []).includes(t.id)) return;
     b.gen = (b.gen || []).concat(t.id);
     const todo = findCol(b, 'à faire') || findCol(b, 'a faire') || b.cols[0];
-    todo.cards.push({ id: uid(), t: t.t, d: t.d, c: t.c, due: b.date, url: t.url, urg: t.urg, min: t.min, recId: t.id, subs: freshSubs(t.subs) });
+    todo.cards.push({ id: uid(), t: t.t, d: t.d, c: t.c, due: b.date, url: t.url, urg: t.urg, min: t.min, recId: t.id, img: t.img, subs: freshSubs(t.subs) });
     added = true;
   });
   return added;
