@@ -347,12 +347,13 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
 #pv{max-width:94vw;text-align:center}
 #pv img{max-width:86vw;max-height:68vh;border-radius:14px;display:block;margin:0 auto 14px}
 .pvActs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-/* ---- iPhone en paysage / déplié : la bande latérale de l'iPhone prend la couleur de la photo ---- */
+/* ---- bande latérale iPhone (paysage / plié) : couleur de la photo ---- */
 html{background-color:var(--edge,#1a283c)}
-@media(orientation:landscape) and (pointer:coarse) and (max-width:1300px){
+@media(pointer:coarse) and (max-width:1300px){
  html{background-color:var(--edgeS,var(--edge,#1a283c))}
- body::before{content:'';position:absolute;top:0;bottom:0;left:0;right:0;z-index:0;pointer-events:none;background:linear-gradient(to right,var(--edgeS,transparent) 0,transparent 110px,transparent calc(100% - 110px),var(--edgeS,transparent) 100%)}
+ body::after{background:linear-gradient(to bottom,transparent,var(--edgeS,var(--edge,#1a283c)))}
 }
+html.sidebar body::before{content:'';position:absolute;top:0;bottom:0;left:0;right:0;z-index:0;pointer-events:none;background:linear-gradient(to right,var(--edgeS,transparent) 0,transparent 110px,transparent calc(100% - 110px),var(--edgeS,transparent) 100%)}
 #wp{position:fixed;left:0;top:0;width:100%;height:130vh;z-index:-1;pointer-events:none;background-color:#1a283c;background-repeat:no-repeat;background-size:cover;background-position:center}
 </style>
 </head>
@@ -427,7 +428,7 @@ html{background-color:var(--edge,#1a283c)}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 11 déc. 11h00</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 11 déc. 11h20</p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1337,6 +1338,8 @@ function hueOf(cv) {
 }
 const bgCss = b => b.css || 'url("' + b.img + '")';
 function edgeColor(b) {
+  const sideDetect = () => { try { const iw = window.innerWidth, sw = Math.min(screen.width, screen.height), land = iw > window.innerHeight; document.documentElement.classList.toggle('sidebar', land || (matchMedia('(pointer:coarse)').matches && sw - iw > 20)); } catch (e) {} };
+  sideDetect(); window.addEventListener('resize', sideDetect); window.addEventListener('orientationchange', sideDetect);
   const set = (c, sc) => { document.documentElement.style.removeProperty('background-color'); document.documentElement.style.setProperty('--edge', c); document.documentElement.style.setProperty('--edgeS', sc || c); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; const w = document.getElementById('wp'); if (w) w.style.backgroundColor = c; };
   if (b.css || !b.img) { const m = (b.css || '').match(/#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/g); if (m) set(m[m.length - 1]); return; }
   const im = new Image();
