@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, shrink-to-fit=no, viewport-fit=cover">
 <title>TEST Day 27</title>
 <meta name="theme-color" content="#1a283c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -517,7 +517,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 16h40</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 17h10</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1611,9 +1611,10 @@ function stripCalc() {
     let bd = 0;
     if (coarse && st === 0 && ih > iw && navigator.standalone !== false) { const d = Math.max(screen.width, screen.height) - ih; if (d > 20 && d < 200) bd = d; }
     if (coarse) {
-      const near = (a, b) => Math.abs(a - b) <= 5;
-      if (near(iw, 538) && near(ih, 698)) bd = 67;
-      else if (near(iw, 698) && near(ih, 472)) { st = 67; bd = 66; }
+      /* Duo déplié : `screen` reste bloqué sur les valeurs du plié, donc on se fie à la taille de la fenêtre (en points, zoom 1) */
+      const near = (a, b) => Math.abs(a - b) <= 6;
+      if (near(iw, 538) && ih >= 680) { st = 0; bd = near(ih, 698) ? 67 : 0; }
+      else if (near(iw, 698) && ih >= 455 && ih <= 548) { st = 67; bd = near(ih, 472) ? 66 : 0; }
     }
     /* fenêtre raccourcie par iOS après une rotation : on recharge UNE fois pour retrouver la pleine hauteur */
     try {
@@ -1812,7 +1813,7 @@ if (SYN.refresh) { synStatus('Synchronisation…'); synNow(); }
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.getRegistrations&&0&&navigator.serviceWorker.register('sw.js').catch(() => {});
 try { document.fonts && document.fonts.ready.then(() => setTimeout(fitName, 50)); } catch (e) {}
 addEventListener('load', () => setTimeout(fitName, 250)); addEventListener('resize', () => setTimeout(fitName, 120));
-try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone+' fenetre='+innerWidth+'x'+innerHeight+' classes='+document.documentElement.className.replace(/sidebar|\\s+/g,' ')};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
+try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' dpr='+devicePixelRatio+' vv='+(window.visualViewport?(visualViewport.scale+'/'+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)):'-')+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone+' fenetre='+innerWidth+'x'+innerHeight+' classes='+document.documentElement.className.replace(/sidebar|\\s+/g,' ')};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
 </script>
 </body>
 </html>
