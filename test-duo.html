@@ -393,6 +393,23 @@ html{background-color:var(--edge,#1a283c)}
  header h1 .appName{flex:0 0 auto!important;max-width:none!important}
  header select{flex:1 1 0;min-width:180px}
 }
+/* barre d'actions DANS la bande système (côté) ou dans la bande du bas (déplié vertical) */
+@media(any-pointer:coarse) and (max-width:1300px){
+ html.hasStrip #dock{position:absolute;left:auto;right:calc(-1 * var(--strip) + 6px);width:calc(var(--strip) - 12px);top:178px;bottom:auto;transform:none;box-sizing:border-box;padding:6px 0;align-items:center;background:rgba(16,16,18,.5)}
+ html.hasStrip #dock button{width:min(54px,calc(var(--strip) - 24px));height:min(54px,calc(var(--strip) - 24px))}
+ html.hasStrip main{padding-right:8px!important}
+ html.hasStrip #more{right:12px}
+ html.hasStrip body.cal-open #side{right:12px}
+ html.hasBand{background-color:#1f2229!important}
+ html.hasBand #dock{position:absolute;left:50%;right:auto;top:auto;bottom:calc(-1 * var(--band) + 14px);transform:translateX(-50%);flex-direction:row;padding:4px 6px}
+ html.hasBand #dock button{width:44px;height:44px}
+ html.hasBand main{padding-right:8px!important}
+ html.hasBand #more{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%)}
+ html.hasBand body.cal-open #side{right:auto;left:50%;transform:translateX(-50%);bottom:12px}
+}
+@media(any-pointer:coarse) and (max-width:1300px) and (orientation:landscape){
+ html.hasStrip #dock{top:118px}
+}
 #strip{display:none;position:absolute;top:0;bottom:0;right:calc(-1 * var(--strip,0px));width:var(--strip,0px);z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15)}
 html.hasStrip #strip{display:block}
 #strip::before{content:'';position:absolute;left:7px;right:7px;top:16px;height:150px;border-radius:999px;background:var(--pill,rgba(12,12,14,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.12)}
@@ -489,7 +506,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 13h55</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 14h05</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1582,6 +1599,10 @@ function stripCalc() {
     root.style.setProperty('--strip', st + 'px');
     root.classList.toggle('hasStrip', coarse && st > 0);
     root.classList.toggle('noPill', iw > ih && st > 75);
+    let bd = 0;
+    if (coarse && st === 0 && ih > iw && navigator.standalone !== false) { const d = Math.max(screen.width, screen.height) - ih; if (d > 20 && d < 200) bd = d; }
+    root.style.setProperty('--band', bd + 'px');
+    root.classList.toggle('hasBand', bd > 0);
   } catch (e) {}
 }
 stripCalc(); ['resize', 'orientationchange', 'load', 'pageshow'].forEach(e => addEventListener(e, () => { stripCalc(); setTimeout(stripCalc, 250); })); [150, 600, 1800].forEach(t => setTimeout(stripCalc, t));
@@ -1759,7 +1780,7 @@ if (SYN.refresh) { synStatus('Synchronisation…'); synNow(); }
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.getRegistrations&&0&&navigator.serviceWorker.register('sw.js').catch(() => {});
 try { document.fonts && document.fonts.ready.then(() => setTimeout(fitName, 50)); } catch (e) {}
 addEventListener('load', () => setTimeout(fitName, 250)); addEventListener('resize', () => setTimeout(fitName, 120));
-try{var m=function(q){return matchMedia(q).matches?1:0};document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints}catch(e){}
+try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
 </script>
 </body>
 </html>
