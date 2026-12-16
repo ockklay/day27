@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#1a283c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Day 27">
+<meta name="apple-mobile-web-app-title" content="TEST Day 27">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest-test.webmanifest">
 <script src="config.js"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -349,12 +349,12 @@ body.noel .col{box-shadow:0 14px 36px rgba(10,25,50,.22),inset 0 2px 0 rgba(255,
 .pvActs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 /* ---- bande latérale iPhone (paysage / plié) : couleur de la photo ---- */
 html{background-color:var(--edge,#1a283c)}
-@media(pointer:coarse) and (max-width:1300px){
+@media(any-pointer:coarse) and (max-width:1300px){
  html{background-color:var(--edgeS,var(--edge,#1a283c))}
 }
 /* ===== iPhone / Duo : une seule disposition « appli » (barre d'actions flottante, en-tête compact) ===== */
 #dock,#more{display:none}
-@media(pointer:coarse) and (max-width:1300px){
+@media(any-pointer:coarse) and (max-width:1300px){
  html,body{position:relative;inset:auto;width:auto;height:100%;overflow:visible;overscroll-behavior:none;touch-action:pan-y}
  html{bottom:auto;min-height:100%}
  body::after{display:none}
@@ -385,7 +385,7 @@ html{background-color:var(--edge,#1a283c)}
  body.cal-open #side{display:block;position:fixed;z-index:35;left:10px;right:10px;margin:0;bottom:calc(84px + max(12px,env(safe-area-inset-bottom)));max-height:68vh;overflow:auto;max-width:420px;margin-left:auto;margin-right:auto}
 }
 /* paysage / plié en largeur : la barre passe à droite, à la verticale, comme sur YouTube */
-@media(pointer:coarse) and (max-width:1300px) and (orientation:landscape){
+@media(any-pointer:coarse) and (max-width:1300px) and (orientation:landscape){
  main{padding:8px 78px 14px 8px!important}
  #dock{left:auto;right:max(10px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column}
  #more{left:auto;right:calc(82px + env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%)}
@@ -493,7 +493,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 13h20</p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 13h45</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1760,9 +1760,10 @@ S.boards.forEach(ensureDone);
 save();
 render();
 if (SYN.refresh) { synStatus('Synchronisation…'); synNow(); }
-if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.getRegistrations&&0&&navigator.serviceWorker.register('sw.js').catch(() => {});
 try { document.fonts && document.fonts.ready.then(() => setTimeout(fitName, 50)); } catch (e) {}
 addEventListener('load', () => setTimeout(fitName, 250)); addEventListener('resize', () => setTimeout(fitName, 120));
+try{var m=function(q){return matchMedia(q).matches?1:0};document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints}catch(e){}
 </script>
 </body>
 </html>
