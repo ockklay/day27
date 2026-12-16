@@ -406,9 +406,9 @@ html.hasStrip #strip{display:block}
 #strip::before{content:'';position:absolute;left:7px;right:7px;top:16px;height:150px;border-radius:999px;background:var(--pill,rgba(12,12,14,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.12)}
 @media(orientation:landscape){#strip::before{top:10px;height:96px}}
 html.noPill #strip::before{display:none}
-#wpx{display:none;position:absolute;left:-220px;right:-220px;top:0;bottom:0;z-index:-1;pointer-events:none;overflow:visible}
-#wpx i{position:absolute;left:0;top:0;right:0;bottom:0;background-repeat:no-repeat}
-#wpx b{position:absolute;left:0;right:0;top:100%;height:1400px;background-repeat:no-repeat;transform:scaleY(-1);filter:blur(10px)}
+#wpx{display:none;position:absolute;left:-220px;right:-220px;top:0;bottom:calc(-1*var(--band,0px));z-index:-1;pointer-events:none;overflow:visible}
+#wpx i{position:absolute;left:0;top:0;right:0;bottom:var(--band,0px);background-repeat:no-repeat}
+#wpx b{position:absolute;left:0;right:0;top:calc(100% - var(--band,0px));height:1400px;background-repeat:no-repeat;transform:scaleY(-1);filter:blur(10px)}
 #wp{position:fixed;left:0;top:0;width:100%;height:130vh;z-index:-1;pointer-events:none;background-color:#1a283c;background-repeat:no-repeat;background-size:cover;background-position:center}
 </style>
 </head>
@@ -497,7 +497,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 19h10</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 20h05</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1607,6 +1607,8 @@ function stripCalc() {
     root.classList.toggle('noPill', iw > ih && st > 75 && !unf);
     root.classList.toggle('hasBand', bd > 0);
     root.classList.toggle('unf', unf);
+    if (unf && bd + (iw > ih ? 0 : 0) > 0 && !(iw > ih && st > 75 && bd === 0)) healView(); else if (!unf || bd === 0) __ht = 0;
+    placeWp();
     extBg();
     if (window.dbgUp) window.dbgUp();
   } catch (e) {}
@@ -1686,10 +1688,22 @@ function extBg() {
     im.src = WPB.img;
   } catch (e) {}
 }
+/* déplié : après une rotation iOS rend parfois une fenêtre raccourcie ; on force un nouveau calcul de la mise en page pour récupérer toute la hauteur */
+var __ht = 0, __hl = 0;
+function healView() {
+  try {
+    const now = Date.now(); if (now - __hl < 900 || __ht >= 6) return; __hl = now; __ht++;
+    const root = document.documentElement, m = document.querySelector('meta[name=viewport]');
+    const d = root.style.display; root.style.display = 'none'; void root.offsetHeight; root.style.display = d;
+    if (m) { const c = m.getAttribute('content'); m.setAttribute('content', c.replace('viewport-fit=cover', 'viewport-fit=auto')); void root.offsetHeight; setTimeout(() => { m.setAttribute('content', c); setTimeout(stripCalc, 120); }, 60); }
+    window.scrollTo(0, 0);
+  } catch (e) {}
+}
 function placeWp() {
   const wx = document.getElementById('wpx'); if (!wx || !WPB) return;
   const b = WPB, i = wx.querySelector('i'), m = wx.querySelector('b');
-  const cw = wx.clientWidth, ch = wx.clientHeight; if (!cw || !ch) return;
+  const bandPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) || 0;
+  const cw = wx.clientWidth, ch = wx.clientHeight - bandPx; if (!cw || ch < 50) return;
   if (b.css || !b.img) { i.style.backgroundImage = bgCss(b); i.style.backgroundSize = 'cover'; m.style.backgroundImage = 'none'; m.style.backgroundColor = getComputedStyle(document.documentElement).getPropertyValue('--edge') || '#1a283c'; return; }
   const im = new Image();
   im.onload = () => {
