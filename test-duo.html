@@ -400,7 +400,7 @@ html{background-color:var(--edge,#1a283c)}
  html.hasStrip main{padding-right:8px!important}
  html.hasStrip #more{right:12px}
  html.hasStrip body.cal-open #side{right:12px}
- html.hasBand #dock{position:absolute;left:50%;right:auto;top:auto;bottom:calc(-1 * var(--band) + 14px);transform:translateX(-50%);flex-direction:row;padding:4px 6px}
+ html.hasBand #dock{position:absolute;left:50%;right:auto;top:auto;bottom:calc(-1 * var(--band) + 26px);transform:translateX(-50%);flex-direction:row;padding:4px 6px}
  html.hasBand #dock button{width:44px;height:44px}
  html.hasBand main{padding-right:8px!important}
  html.hasBand #more{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%)}
@@ -517,7 +517,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 17h10</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 17h40</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1610,15 +1610,16 @@ function stripCalc() {
     let st = 0; [screen.width, screen.height].forEach(v => { const d = v - iw; if (d > 20 && d < 200) st = Math.max(st, d); });
     let bd = 0;
     if (coarse && st === 0 && ih > iw && navigator.standalone !== false) { const d = Math.max(screen.width, screen.height) - ih; if (d > 20 && d < 200) bd = d; }
+    let unf = false;
     if (coarse) {
-      /* Duo déplié : `screen` reste bloqué sur les valeurs du plié, donc on se fie à la taille de la fenêtre (en points, zoom 1) */
-      const near = (a, b) => Math.abs(a - b) <= 6;
-      if (near(iw, 538) && ih >= 680) { st = 0; bd = near(ih, 698) ? 67 : 0; }
-      else if (near(iw, 698) && ih >= 455 && ih <= 548) { st = 67; bd = near(ih, 472) ? 66 : 0; }
+      /* Duo déplié : `screen` reste bloqué sur les valeurs du plié, on se fie à la taille réelle de la fenêtre (mesurée : 867x587 en horizontal raccourci, ~867x668 en pleine hauteur ; 668x867 en vertical raccourci, ~668x950 en pleine hauteur) */
+      const near = (a, b) => Math.abs(a - b) <= 9;
+      if (near(iw, 668) && ih >= 840) { unf = true; st = 0; bd = near(ih, 867) ? 83 : 0; }
+      else if (near(iw, 867) && ih >= 560 && ih <= 700) { unf = true; st = 83; bd = ih <= 610 ? 81 : 0; }
     }
     /* fenêtre raccourcie par iOS après une rotation : on recharge UNE fois pour retrouver la pleine hauteur */
     try {
-      const shrunk = bd > 0 && (iw === ih ? false : true) && ((Math.abs(iw - 538) <= 5 && Math.abs(ih - 698) <= 5) || (Math.abs(iw - 698) <= 5 && Math.abs(ih - 472) <= 5));
+      const shrunk = unf && bd > 0;
       const pk = iw + 'x' + ih;
       if (!shrunk) { sessionStorage.removeItem('d27rl'); }
       else if (sessionStorage.getItem('d27rl') !== pk && !document.querySelector('dialog[open]') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) {
@@ -1633,7 +1634,7 @@ function stripCalc() {
     root.style.setProperty('--strip', st + 'px');
     root.style.setProperty('--band', bd + 'px');
     root.classList.toggle('hasStrip', coarse && st > 0);
-    root.classList.toggle('noPill', iw > ih && st > 75);
+    root.classList.toggle('noPill', iw > ih && st > 75 && !unf);
     root.classList.toggle('hasBand', bd > 0);
     if (window.dbgUp) window.dbgUp();
   } catch (e) {}
