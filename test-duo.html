@@ -413,6 +413,14 @@ html{background-color:var(--edge,#1a283c)}
 @media(any-pointer:coarse) and (max-width:1300px) and (orientation:landscape){
  html.hasStrip #dock{top:118px}
 }
+/* déplié : la photo fond dans la bande unie d'iOS (brume floutée), dont la couleur est celle du bas de la photo */
+@media(any-pointer:coarse) and (max-width:1300px){
+ html{--bandc:var(--edge,#1a283c)}
+ html.hasStrip.hasBand{--bandc:color-mix(in srgb,var(--edge,#1a283c),var(--edgeS,var(--edge,#1a283c)))}
+ html.hasBand{background-color:var(--bandc)!important}
+ html.hasBand body::after{display:block;content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bandc));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%)}
+ html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:linear-gradient(to right,transparent,var(--bandc));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
+}
 #strip{display:none;position:absolute;top:0;bottom:0;right:calc(-1 * var(--strip,0px));width:var(--strip,0px);z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15)}
 html.hasStrip #strip{display:block}
 #strip::before{content:'';position:absolute;left:7px;right:7px;top:16px;height:150px;border-radius:999px;background:var(--pill,rgba(12,12,14,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.12)}
@@ -509,7 +517,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 16h00</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 16h40</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1607,6 +1615,17 @@ function stripCalc() {
       if (near(iw, 538) && near(ih, 698)) bd = 67;
       else if (near(iw, 698) && near(ih, 472)) { st = 67; bd = 66; }
     }
+    /* fenêtre raccourcie par iOS après une rotation : on recharge UNE fois pour retrouver la pleine hauteur */
+    try {
+      const shrunk = bd > 0 && (iw === ih ? false : true) && ((Math.abs(iw - 538) <= 5 && Math.abs(ih - 698) <= 5) || (Math.abs(iw - 698) <= 5 && Math.abs(ih - 472) <= 5));
+      const pk = iw + 'x' + ih;
+      if (!shrunk) { sessionStorage.removeItem('d27rl'); }
+      else if (sessionStorage.getItem('d27rl') !== pk && !document.querySelector('dialog[open]') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) {
+        sessionStorage.setItem('d27rl', pk);
+        try { save(); } catch (e) {}
+        setTimeout(() => location.reload(), 250);
+      }
+    } catch (e) {}
     const key = st + '/' + bd + '/' + (iw > ih ? 'L' : 'P') + '/' + (coarse ? 1 : 0);
     if (root.dataset.sk === key) return;
     root.dataset.sk = key;
