@@ -366,30 +366,26 @@ html{background-color:var(--edge,#1a283c)}
  .appName{font-size:24px!important}
  header select{flex:1 1 100%;min-height:40px}
  /* contenu : marges réduites */
- main{padding:8px 8px calc(96px + env(safe-area-inset-bottom))!important;gap:10px}
+ main{padding:8px 78px calc(14px + env(safe-area-inset-bottom)) 8px!important;gap:10px}
  body.soft .col,body.soft #side{border-radius:20px}
  /* barre d'actions flottante */
- #dock{display:flex;position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));gap:4px;padding:6px;border-radius:999px;background:rgba(16,16,18,.66);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+ #dock{display:flex;position:fixed;z-index:40;left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:rgba(16,16,18,.66);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
  #dock button{all:unset;box-sizing:border-box;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
  #dock button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  #dock button.on{background:rgba(255,255,255,.22)}
  #dock button.add{background:#fff;color:#111}
  #dock button:active{transform:scale(.94)}
- #more{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:calc(82px + max(12px,env(safe-area-inset-bottom)));min-width:230px;padding:8px;border-radius:22px;background:rgba(16,16,18,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:0 14px 40px rgba(0,0,0,.4);flex-direction:column;gap:2px}
+ #more{position:fixed;z-index:41;left:auto;right:calc(80px + env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%);min-width:230px;padding:8px;border-radius:22px;background:rgba(16,16,18,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:0 14px 40px rgba(0,0,0,.4);flex-direction:column;gap:2px}
  body.more-open #more{display:flex}
  #more button{all:unset;box-sizing:border-box;padding:13px 16px;border-radius:14px;color:#fff;font-size:17px;cursor:pointer;-webkit-tap-highlight-color:transparent}
  #more button:active{background:rgba(255,255,255,.16)}
  #more button.del{color:#ff8a80}
  /* calendrier : fenêtre flottante au-dessus de la barre */
  #side{display:none}
- body.cal-open #side{display:block;position:fixed;z-index:35;left:10px;right:10px;margin:0;bottom:calc(84px + max(12px,env(safe-area-inset-bottom)));max-height:68vh;overflow:auto;max-width:420px;margin-left:auto;margin-right:auto}
+ body.cal-open #side{display:block;position:fixed;z-index:35;left:auto;right:84px;top:auto;margin:0;bottom:10px;width:min(340px,calc(100vw - 100px));max-height:84vh;overflow:auto}
 }
-/* paysage / plié en largeur : la barre passe à droite, à la verticale, comme sur YouTube */
+/* paysage : réglages de l'en-tête */
 @media(any-pointer:coarse) and (max-width:1300px) and (orientation:landscape){
- main{padding:8px 78px 14px 8px!important}
- #dock{left:auto;right:max(10px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column}
- #more{left:auto;right:calc(82px + env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%)}
- body.cal-open #side{left:auto;right:84px;bottom:10px;top:auto;margin:0;width:min(340px,60vw);max-height:84vh}
  header h1{width:auto;flex:0 0 auto;min-width:max-content}
  header h1{margin-right:38px!important}
  header .synBtn{position:relative;z-index:3}
@@ -493,7 +489,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 13h45</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 13h55</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
