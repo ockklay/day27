@@ -369,7 +369,7 @@ html{background-color:var(--edge,#1a283c)}
  main{padding:8px 78px calc(14px + env(safe-area-inset-bottom)) 8px!important;gap:10px}
  body.soft .col,body.soft #side{border-radius:20px}
  /* barre d'actions flottante */
- #dock{display:flex;position:fixed;z-index:40;left:auto;right:max(8px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:rgba(16,16,18,.66);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+ #dock{display:flex;position:fixed;z-index:40;left:auto;right:max(4px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:rgba(16,16,18,.66);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
  #dock button{all:unset;box-sizing:border-box;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
  #dock button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  #dock button.on{background:rgba(255,255,255,.22)}
@@ -393,33 +393,13 @@ html{background-color:var(--edge,#1a283c)}
  header h1 .appName{flex:0 0 auto!important;max-width:none!important}
  header select{flex:1 1 0;min-width:180px}
 }
-/* barre d'actions DANS la bande système (côté) ou dans la bande du bas (déplié vertical) */
-@media(any-pointer:coarse) and (max-width:1300px){
- html.hasStrip #dock{position:absolute;left:auto;right:calc(-1 * var(--strip) + 6px);width:calc(var(--strip) - 12px);top:178px;bottom:auto;transform:none;box-sizing:border-box;padding:6px 0;align-items:center;background:rgba(16,16,18,.5)}
- html.hasStrip #dock button{width:min(54px,calc(var(--strip) - 24px));height:min(54px,calc(var(--strip) - 24px))}
- html.hasStrip main{padding-right:8px!important}
- html.hasStrip #more{right:12px}
- html.hasStrip body.cal-open #side{right:12px}
- html.hasBand #dock{position:absolute;left:50%;right:auto;top:auto;bottom:calc(-1 * var(--band) + 26px);transform:translateX(-50%);flex-direction:row;padding:4px 6px}
- html.hasBand #dock button{width:44px;height:44px}
- html.hasBand main{padding-right:8px!important}
- html.hasBand #more{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%)}
- html.hasBand body.cal-open #side{right:auto;left:50%;transform:translateX(-50%);bottom:12px}
- html.hasStrip.hasBand #dock{position:absolute;left:auto;right:calc(-1 * var(--strip) + 6px);width:calc(var(--strip) - 12px);top:118px;bottom:auto;transform:none;flex-direction:column;padding:6px 0}
- html.hasStrip.hasBand #dock button{width:min(54px,calc(var(--strip) - 24px));height:min(54px,calc(var(--strip) - 24px))}
- html.hasStrip.hasBand #more{left:auto;right:12px;top:50%;bottom:auto;transform:translateY(-50%)}
- html.hasStrip.hasBand body.cal-open #side{left:auto;right:12px;transform:none;bottom:80px}
-}
-@media(any-pointer:coarse) and (max-width:1300px) and (orientation:landscape){
- html.hasStrip #dock{top:118px}
-}
 /* déplié : la photo fond dans la bande unie d'iOS (brume floutée), dont la couleur est celle du bas de la photo */
 @media(any-pointer:coarse) and (max-width:1300px){
  html{--bandc:var(--edge,#1a283c)}
  html.hasStrip.hasBand{--bandc:color-mix(in srgb,var(--edge,#1a283c),var(--edgeS,var(--edge,#1a283c)))}
  html.hasBand{background-color:var(--bandc)!important}
- html.hasBand body::after{display:block;content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bandc));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%)}
- html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:linear-gradient(to right,transparent,var(--bandc));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
+ html.hasBand body::after{display:block;content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%)}
+ html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
 }
 #strip{display:none;position:absolute;top:0;bottom:0;right:calc(-1 * var(--strip,0px));width:var(--strip,0px);z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15)}
 html.hasStrip #strip{display:block}
@@ -517,7 +497,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 17h40</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 19h10</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1456,7 +1436,7 @@ function applyBg() {
   document.documentElement.style.setProperty('--wppos', b.pos || 'center');
   let wx = document.getElementById('wpx');
   if (!wx) { wx = document.createElement('div'); wx.id = 'wpx'; wx.setAttribute('aria-hidden', 'true'); wx.append(document.createElement('i'), document.createElement('b')); document.body.insertBefore(wx, document.body.firstChild); }
-  WPB = b; placeWp();
+  WPB = b; delete document.documentElement.dataset.eb; placeWp(); extBg();
   edgeColor(b);
   const th = themeOf(b);
   PAL = th;
@@ -1605,7 +1585,8 @@ function synConflict(row, local) {
 function stripCalc() {
   try {
     const root = document.documentElement;
-    const iw = window.innerWidth, ih = window.innerHeight;
+    const bh = Math.round(document.body.getBoundingClientRect().height), cw = document.documentElement.clientWidth;
+    const iw = cw > 200 ? cw : window.innerWidth, ih = bh > 200 ? bh : window.innerHeight;
     const coarse = matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0;
     let st = 0; [screen.width, screen.height].forEach(v => { const d = v - iw; if (d > 20 && d < 200) st = Math.max(st, d); });
     let bd = 0;
@@ -1613,21 +1594,10 @@ function stripCalc() {
     let unf = false;
     if (coarse) {
       /* Duo déplié : `screen` reste bloqué sur les valeurs du plié, on se fie à la taille réelle de la fenêtre (mesurée : 867x587 en horizontal raccourci, ~867x668 en pleine hauteur ; 668x867 en vertical raccourci, ~668x950 en pleine hauteur) */
-      const near = (a, b) => Math.abs(a - b) <= 9;
+      const near = (a, b) => Math.abs(a - b) <= 12;
       if (near(iw, 668) && ih >= 840) { unf = true; st = 0; bd = near(ih, 867) ? 83 : 0; }
       else if (near(iw, 867) && ih >= 560 && ih <= 700) { unf = true; st = 83; bd = ih <= 610 ? 81 : 0; }
     }
-    /* fenêtre raccourcie par iOS après une rotation : on recharge UNE fois pour retrouver la pleine hauteur */
-    try {
-      const shrunk = unf && bd > 0;
-      const pk = iw + 'x' + ih;
-      if (!shrunk) { sessionStorage.removeItem('d27rl'); }
-      else if (sessionStorage.getItem('d27rl') !== pk && !document.querySelector('dialog[open]') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) {
-        sessionStorage.setItem('d27rl', pk);
-        try { save(); } catch (e) {}
-        setTimeout(() => location.reload(), 250);
-      }
-    } catch (e) {}
     const key = st + '/' + bd + '/' + (iw > ih ? 'L' : 'P') + '/' + (coarse ? 1 : 0);
     if (root.dataset.sk === key) return;
     root.dataset.sk = key;
@@ -1636,6 +1606,8 @@ function stripCalc() {
     root.classList.toggle('hasStrip', coarse && st > 0);
     root.classList.toggle('noPill', iw > ih && st > 75 && !unf);
     root.classList.toggle('hasBand', bd > 0);
+    root.classList.toggle('unf', unf);
+    extBg();
     if (window.dbgUp) window.dbgUp();
   } catch (e) {}
 }
@@ -1674,13 +1646,45 @@ try { new MutationObserver(dockSync).observe($('main'), { childList: true }); } 
 dockSync();
 
 /* ---- fond : photo posée à l'échelle exacte, prolongée sous la bande latérale et vers le bas (reflet flou) ---- */
-var WPB = null;
+var WPB;
 function parsePos(p) {
   const k = { left: 0, top: 0, center: .5, right: 1, bottom: 1 }, t = String(p || 'center').split(/\s+/);
   const v = x => x in k ? k[x] : (parseFloat(x) / 100 || 0);
   let px = v(t[0]), py = t[1] !== undefined ? v(t[1]) : .5;
   if (t[0] === 'top' || t[0] === 'bottom') { py = v(t[0]); px = t[1] !== undefined ? v(t[1]) : .5; }
   return [px, py];
+}
+/* déplié : prolonge la photo sous les bandes système (fond de la page), avec reflet flouté à droite et en bas */
+function extBg() {
+  try {
+    const root = document.documentElement;
+    if (!WPB) return;
+    if (!root.classList.contains('unf') || WPB.css || !WPB.img) {
+      if (root.dataset.eb) { delete root.dataset.eb; if (WPB.img && !WPB.css) { root.style.backgroundImage = bgCss(WPB); root.style.backgroundPosition = WPB.pos || 'center'; } root.style.backgroundSize = ''; root.style.backgroundRepeat = ''; }
+      return;
+    }
+    const vw = root.clientWidth, vh = Math.round(document.body.getBoundingClientRect().height);
+    if (vw < 200 || vh < 200) return;
+    const key = vw + 'x' + vh + ':' + WPB.img.length + ':' + (WPB.pos || '');
+    if (root.dataset.eb === key) return;
+    root.dataset.eb = key;
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const sc = Math.max(vw / im.naturalWidth, vh / im.naturalHeight), bw = Math.round(im.naturalWidth * sc), bh = Math.round(im.naturalHeight * sc);
+        const [px, py] = parsePos(WPB.pos), ox = (vw - bw) * px, oy = (vh - bh) * py, R = 200;
+        const c = document.createElement('canvas'); c.width = bw + R; c.height = bh + R; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+        x.drawImage(im, 0, 0, bw, bh);
+        const nw = im.naturalWidth, nh = im.naturalHeight, sr = R / sc, tw = Math.max(8, Math.round(bw / 14)), th = Math.max(4, Math.round(R / 14));
+        const tb = document.createElement('canvas'); tb.width = tw; tb.height = th; let t = tb.getContext('2d'); t.translate(0, th); t.scale(1, -1); t.drawImage(im, 0, nh - sr, nw, sr, 0, 0, tw, th); x.drawImage(tb, 0, bh, bw, R);
+        const tr = document.createElement('canvas'); tr.width = th; tr.height = Math.max(8, Math.round(bh / 14)); t = tr.getContext('2d'); t.translate(th, 0); t.scale(-1, 1); t.drawImage(im, nw - sr, 0, sr, nh, 0, 0, th, tr.height); x.drawImage(tr, bw, 0, R, bh);
+        const tc = document.createElement('canvas'); tc.width = th; tc.height = th; t = tc.getContext('2d'); t.translate(th, th); t.scale(-1, -1); t.drawImage(im, nw - sr, nh - sr, sr, sr, 0, 0, th, th); x.drawImage(tc, bw, bh, R, R);
+        root.style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', .82) + ')'; root.style.backgroundRepeat = 'no-repeat';
+        root.style.backgroundSize = (bw + R) + 'px ' + (bh + R) + 'px'; root.style.backgroundPosition = ox + 'px ' + oy + 'px';
+      } catch (e) {}
+    };
+    im.src = WPB.img;
+  } catch (e) {}
 }
 function placeWp() {
   const wx = document.getElementById('wpx'); if (!wx || !WPB) return;
@@ -1814,7 +1818,10 @@ if (SYN.refresh) { synStatus('Synchronisation…'); synNow(); }
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.getRegistrations&&0&&navigator.serviceWorker.register('sw.js').catch(() => {});
 try { document.fonts && document.fonts.ready.then(() => setTimeout(fitName, 50)); } catch (e) {}
 addEventListener('load', () => setTimeout(fitName, 250)); addEventListener('resize', () => setTimeout(fitName, 120));
-try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' dpr='+devicePixelRatio+' vv='+(window.visualViewport?(visualViewport.scale+'/'+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)):'-')+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone+' fenetre='+innerWidth+'x'+innerHeight+' classes='+document.documentElement.className.replace(/sidebar|\\s+/g,' ')};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
+try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' dpr='+devicePixelRatio+' vv='+(window.visualViewport?(visualViewport.scale+'/'+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)):'-')+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone+' fenetre='+innerWidth+'x'+innerHeight+' page='+document.documentElement.clientWidth+'x'+Math.round(document.body.getBoundingClientRect().height)+' classes='+document.documentElement.className.replace(/sidebar|\\s+/g,' ')};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
+
+/* la page ne doit jamais glisser sur le côté (la photo déborde exprès sous la bande) */
+(function(){ var fix=function(){ try{ if(window.scrollX!==0) window.scrollTo(0, window.scrollY); var d=document.documentElement; if(d.scrollLeft) d.scrollLeft=0; if(document.body.scrollLeft) document.body.scrollLeft=0; }catch(e){} }; addEventListener('scroll', fix, {passive:true}); addEventListener('touchend', function(){ setTimeout(fix, 30); }, {passive:true}); })();
 </script>
 </body>
 </html>
