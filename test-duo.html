@@ -400,12 +400,15 @@ html{background-color:var(--edge,#1a283c)}
  html.hasStrip main{padding-right:8px!important}
  html.hasStrip #more{right:12px}
  html.hasStrip body.cal-open #side{right:12px}
- html.hasBand{background-color:#1f2229!important}
  html.hasBand #dock{position:absolute;left:50%;right:auto;top:auto;bottom:calc(-1 * var(--band) + 14px);transform:translateX(-50%);flex-direction:row;padding:4px 6px}
  html.hasBand #dock button{width:44px;height:44px}
  html.hasBand main{padding-right:8px!important}
  html.hasBand #more{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%)}
  html.hasBand body.cal-open #side{right:auto;left:50%;transform:translateX(-50%);bottom:12px}
+ html.hasStrip.hasBand #dock{position:absolute;left:auto;right:calc(-1 * var(--strip) + 6px);width:calc(var(--strip) - 12px);top:118px;bottom:auto;transform:none;flex-direction:column;padding:6px 0}
+ html.hasStrip.hasBand #dock button{width:min(54px,calc(var(--strip) - 24px));height:min(54px,calc(var(--strip) - 24px))}
+ html.hasStrip.hasBand #more{left:auto;right:12px;top:50%;bottom:auto;transform:translateY(-50%)}
+ html.hasStrip.hasBand body.cal-open #side{left:auto;right:12px;transform:none;bottom:80px}
 }
 @media(any-pointer:coarse) and (max-width:1300px) and (orientation:landscape){
  html.hasStrip #dock{top:118px}
@@ -506,7 +509,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 15h30</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 16h00</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1599,6 +1602,11 @@ function stripCalc() {
     let st = 0; [screen.width, screen.height].forEach(v => { const d = v - iw; if (d > 20 && d < 200) st = Math.max(st, d); });
     let bd = 0;
     if (coarse && st === 0 && ih > iw && navigator.standalone !== false) { const d = Math.max(screen.width, screen.height) - ih; if (d > 20 && d < 200) bd = d; }
+    if (coarse) {
+      const near = (a, b) => Math.abs(a - b) <= 5;
+      if (near(iw, 538) && near(ih, 698)) bd = 67;
+      else if (near(iw, 698) && near(ih, 472)) { st = 67; bd = 66; }
+    }
     const key = st + '/' + bd + '/' + (iw > ih ? 'L' : 'P') + '/' + (coarse ? 1 : 0);
     if (root.dataset.sk === key) return;
     root.dataset.sk = key;
