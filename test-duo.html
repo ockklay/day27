@@ -399,7 +399,8 @@ html{background-color:var(--edge,#1a283c)}
  html.hasStrip.hasBand{--bandc:color-mix(in srgb,var(--edge,#1a283c),var(--edgeS,var(--edge,#1a283c)))}
  html.hasBand{background-color:var(--bandc)!important}
  html.hasBand body::after{display:block;content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%)}
- html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
+ @media(orientation:portrait){html.hasBand body::after{height:140px;background:linear-gradient(to bottom,transparent,var(--bandc))}}
+html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
 }
 #strip{display:none;position:absolute;top:0;bottom:0;right:calc(-1 * var(--strip,0px));width:var(--strip,0px);z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15)}
 html.hasStrip #strip{display:block}
@@ -497,7 +498,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 20h05</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 20h30</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1692,11 +1693,12 @@ function extBg() {
 var __ht = 0, __hl = 0;
 function healView() {
   try {
-    const now = Date.now(); if (now - __hl < 900 || __ht >= 6) return; __hl = now; __ht++;
+    const now = Date.now(); if (now - __hl < 1200 || __ht >= 10) return; __hl = now; __ht++;
     const root = document.documentElement, m = document.querySelector('meta[name=viewport]');
     const d = root.style.display; root.style.display = 'none'; void root.offsetHeight; root.style.display = d;
     if (m) { const c = m.getAttribute('content'); m.setAttribute('content', c.replace('viewport-fit=cover', 'viewport-fit=auto')); void root.offsetHeight; setTimeout(() => { m.setAttribute('content', c); setTimeout(stripCalc, 120); }, 60); }
     window.scrollTo(0, 0);
+    setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 200);
   } catch (e) {}
 }
 function placeWp() {
