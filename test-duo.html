@@ -506,7 +506,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 14h05</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 15h30</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1593,19 +1593,24 @@ function synConflict(row, local) {
 /* ---- bande système de l'iPhone Duo : largeur mesurée, flou, ovale qui suit le wallpaper ---- */
 function stripCalc() {
   try {
-    const iw = window.innerWidth, ih = window.innerHeight, root = document.documentElement;
+    const root = document.documentElement;
+    const iw = window.innerWidth, ih = window.innerHeight;
+    const coarse = matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints > 0;
     let st = 0; [screen.width, screen.height].forEach(v => { const d = v - iw; if (d > 20 && d < 200) st = Math.max(st, d); });
-    const coarse = matchMedia('(pointer:coarse)').matches;
-    root.style.setProperty('--strip', st + 'px');
-    root.classList.toggle('hasStrip', coarse && st > 0);
-    root.classList.toggle('noPill', iw > ih && st > 75);
     let bd = 0;
     if (coarse && st === 0 && ih > iw && navigator.standalone !== false) { const d = Math.max(screen.width, screen.height) - ih; if (d > 20 && d < 200) bd = d; }
+    const key = st + '/' + bd + '/' + (iw > ih ? 'L' : 'P') + '/' + (coarse ? 1 : 0);
+    if (root.dataset.sk === key) return;
+    root.dataset.sk = key;
+    root.style.setProperty('--strip', st + 'px');
     root.style.setProperty('--band', bd + 'px');
+    root.classList.toggle('hasStrip', coarse && st > 0);
+    root.classList.toggle('noPill', iw > ih && st > 75);
     root.classList.toggle('hasBand', bd > 0);
+    if (window.dbgUp) window.dbgUp();
   } catch (e) {}
 }
-stripCalc(); ['resize', 'orientationchange', 'load', 'pageshow'].forEach(e => addEventListener(e, () => { stripCalc(); setTimeout(stripCalc, 250); })); [150, 600, 1800].forEach(t => setTimeout(stripCalc, t));
+stripCalc(); ['resize', 'orientationchange', 'load', 'pageshow'].forEach(e => addEventListener(e, () => { stripCalc(); setTimeout(stripCalc, 250); })); [150, 600, 1800].forEach(t => setTimeout(stripCalc, t)); setInterval(stripCalc, 700); ['visibilitychange','focus','touchstart'].forEach(e => addEventListener(e, stripCalc, {passive:true}));
 function pillTone(c) {
   const m = String(c || '').match(/\d+/g); if (!m || m.length < 3) return;
   const l = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]);
@@ -1780,7 +1785,7 @@ if (SYN.refresh) { synStatus('Synchronisation…'); synNow(); }
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.getRegistrations&&0&&navigator.serviceWorker.register('sw.js').catch(() => {});
 try { document.fonts && document.fonts.ready.then(() => setTimeout(fitName, 50)); } catch (e) {}
 addEventListener('load', () => setTimeout(fitName, 250)); addEventListener('resize', () => setTimeout(fitName, 120));
-try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
+try{var m=function(q){return matchMedia(q).matches?1:0};window.dbgUp=function(){document.getElementById('dbg').textContent='pointer:coarse='+m('(pointer:coarse)')+' any-coarse='+m('(any-pointer:coarse)')+' hover:none='+m('(hover:none)')+' standalone='+m('(display-mode:standalone)')+' fenetre='+innerWidth+'x'+innerHeight+' ecran='+screen.width+'x'+screen.height+' touch='+navigator.maxTouchPoints+' strip='+getComputedStyle(document.documentElement).getPropertyValue('--strip')+' band='+getComputedStyle(document.documentElement).getPropertyValue('--band')+' nav.standalone='+navigator.standalone+' fenetre='+innerWidth+'x'+innerHeight+' classes='+document.documentElement.className.replace(/sidebar|\\s+/g,' ')};dbgUp();['resize','orientationchange'].forEach(function(e){addEventListener(e,function(){setTimeout(dbgUp,400)})})}catch(e){}
 </script>
 </body>
 </html>
