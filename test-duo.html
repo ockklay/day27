@@ -398,9 +398,9 @@ html{background-color:var(--edge,#1a283c)}
  html{--bandc:var(--edge,#1a283c)}
  html.hasStrip.hasBand{--bandc:color-mix(in srgb,var(--edge,#1a283c),var(--edgeS,var(--edge,#1a283c)))}
  html.hasBand{background-color:var(--bandc)!important}
- html.hasBand body::after{display:block;content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%)}
+ html.hasBand body::after{display:block;content:'';position:absolute;left:0;right:0;bottom:0;height:90px;z-index:0;pointer-events:none;background:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 75%);mask-image:linear-gradient(to bottom,transparent,#000 75%)}
  @media(orientation:portrait){html.hasBand body::after{height:140px;background:linear-gradient(to bottom,transparent,var(--bandc))}}
-html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
+html.hasStrip.hasBand body::before{content:'';position:absolute;top:0;bottom:0;right:0;width:70px;z-index:0;pointer-events:none;background:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 75%);mask-image:linear-gradient(to right,transparent,#000 75%)}
 }
 #strip{display:none;position:absolute;top:0;bottom:0;right:calc(-1 * var(--strip,0px));width:var(--strip,0px);z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(20px) saturate(1.15);backdrop-filter:blur(20px) saturate(1.15)}
 html.hasStrip #strip{display:block}
@@ -498,7 +498,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOn">Avec neige</button><button class="btn" id="nlOff">Sans</button></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 20h30</p><p class="hint" id="dbg"></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : TEST Duo 22h10</p><p class="hint" id="dbg"></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -1431,18 +1431,21 @@ function applyBg() {
   const b = bgOf(lsGet('tableau-bg') || 'cervin');
   document.body.style.backgroundImage = bgCss(b);
   document.body.style.backgroundPosition = b.pos || 'center';
+  document.documentElement.style.backgroundSize = ''; document.documentElement.style.backgroundRepeat = '';
   document.documentElement.style.backgroundImage = bgCss(b);
   document.documentElement.style.backgroundPosition = b.pos || 'center';
   document.documentElement.style.setProperty('--wpimg', bgCss(b));
   document.documentElement.style.setProperty('--wppos', b.pos || 'center');
   let wx = document.getElementById('wpx');
   if (!wx) { wx = document.createElement('div'); wx.id = 'wpx'; wx.setAttribute('aria-hidden', 'true'); wx.append(document.createElement('i'), document.createElement('b')); document.body.insertBefore(wx, document.body.firstChild); }
-  WPB = b; delete document.documentElement.dataset.eb; placeWp(); extBg();
-  edgeColor(b);
+  WPB = b; delete document.documentElement.dataset.eb;
+  edgeColor(b); placeWp(); extBg(); setTimeout(() => { try { stripCalc(); const st = document.getElementById('strip'), bd = document.body; if (st) { st.style.display = 'none'; void st.offsetHeight; st.style.display = ''; } bd.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { bd.style.transform = ''; }); } catch (e) {} }, 250);
   const th = themeOf(b);
   PAL = th;
   Object.keys(th.vars).forEach(k => document.documentElement.style.setProperty(k, th.vars[k]));
 }
+/* iPhone / Duo : iOS garde parfois d'anciens morceaux de l'écran après un changement de fond ; on recharge proprement l'appli (comme si tu la fermais/rouvrais) */
+function refreshAfterBg() { try { if (matchMedia('(any-pointer:coarse)').matches) setTimeout(() => location.reload(), 1300); } catch (e) {} }
 function paintBgs() {
   const cur = bgOf(lsGet('tableau-bg') || 'cervin').id, list = BG.slice();
   if (lsGet('tableau-bg-custom')) list.push(bgOf('perso'));
@@ -1450,7 +1453,7 @@ function paintBgs() {
   list.forEach(b => {
     const im = h('span', { class: 'im', style: 'background-image:' + bgCss(b) + ';background-position:' + (b.pos || 'center') });
     box.append(h('button', { class: 'bgt' + (b.id === cur ? ' on' : ''), title: b.n,
-      onclick: () => { lsSet('tableau-bg', b.id); applyBg(); render(); paintBgs(); } }, im, b.n));
+      onclick: () => { lsSet('tableau-bg', b.id); applyBg(); render(); paintBgs(); refreshAfterBg(); } }, im, b.n));
   });
   $('bgRm').hidden = !lsGet('tableau-bg-custom');
 }
@@ -1479,7 +1482,7 @@ $('bgFile').onchange = e => {
       const k = Math.min(1, 1920 / img.width), cv = document.createElement('canvas');
       cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      if (lsSet('tableau-bg-custom', cv.toDataURL('image/jpeg', 0.8))) { lsSet('tableau-bg-hue', JSON.stringify(hueOf(cv))); lsSet('tableau-bg', 'perso'); applyBg(); render(); paintBgs(); }
+      if (lsSet('tableau-bg-custom', cv.toDataURL('image/jpeg', 0.8))) { lsSet('tableau-bg-hue', JSON.stringify(hueOf(cv))); lsSet('tableau-bg', 'perso'); applyBg(); render(); paintBgs(); refreshAfterBg(); }
       else toast('Photo trop lourde pour être enregistrée. Choisis-en une plus petite.');
     };
     img.onerror = () => toast('Ce fichier n’est pas une image lisible.');
@@ -1674,6 +1677,7 @@ function extBg() {
     const im = new Image();
     im.onload = () => {
       try {
+        if (root.dataset.eb !== key) return;
         const sc = Math.max(vw / im.naturalWidth, vh / im.naturalHeight), bw = Math.round(im.naturalWidth * sc), bh = Math.round(im.naturalHeight * sc);
         const [px, py] = parsePos(WPB.pos), ox = (vw - bw) * px, oy = (vh - bh) * py, R = 200;
         const c = document.createElement('canvas'); c.width = bw + R; c.height = bh + R; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
@@ -1684,7 +1688,8 @@ function extBg() {
         const tc = document.createElement('canvas'); tc.width = th; tc.height = th; t = tc.getContext('2d'); t.translate(th, th); t.scale(-1, -1); t.drawImage(im, nw - sr, nh - sr, sr, sr, 0, 0, th, th); x.drawImage(tc, bw, bh, R, R);
         root.style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', .82) + ')'; root.style.backgroundRepeat = 'no-repeat';
         root.style.backgroundSize = (bw + R) + 'px ' + (bh + R) + 'px'; root.style.backgroundPosition = ox + 'px ' + oy + 'px';
-      } catch (e) {}
+        const bd = document.body; bd.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { bd.style.transform = ''; });
+      } catch (e) { delete root.dataset.eb; }
     };
     im.src = WPB.img;
   } catch (e) {}
