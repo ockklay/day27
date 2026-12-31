@@ -360,8 +360,6 @@ header h1::before{content:"";flex:0 0 38px}
 .jette .bravo{animation-delay:4s}
 .gnomeShow.jette{animation-delay:5.3s}
 .jette .gnome{animation-delay:0s,5.3s}
-.toast.annul{pointer-events:auto;white-space:nowrap;display:flex;gap:14px;align-items:center;z-index:60}
-.toast.annul button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .postit .pnx{all:unset;position:absolute;right:2px;bottom:1px;width:26px;height:24px;display:flex;align-items:center;justify-content:center;font:500 16px/1 Poppins,sans-serif;color:var(--ink,#141414);opacity:.4;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .postit .pnx:hover,.postit .pnx:focus-visible{opacity:1}
 .postit .pap{position:absolute;inset:0;border-radius:2px 2px 18px 2px/2px 2px 6px 2px;background:linear-gradient(168deg,rgba(255,255,255,.40),rgba(255,255,255,.06) 34%,rgba(0,0,0,0) 72%,rgba(0,0,0,.10)),var(--note,rgba(230,225,215,.7));-webkit-backdrop-filter:blur(9px) saturate(1.2);backdrop-filter:blur(9px) saturate(1.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.30),0 1px 2px rgba(10,15,25,.22),0 10px 15px -6px rgba(10,15,25,.42)}
@@ -519,7 +517,7 @@ html.noPill #strip::before{display:none}
 <div id="strip" aria-hidden="true"></div>
 <div id="more" role="menu">
   <button id="mRen" type="button">Renommer le tableau</button>
-  <button id="mNew" type="button">Nouveau tableau</button>
+  <button id="mNew" type="button">Nouveau</button>
   <button id="mBg" type="button">Wallpaper</button>
   <button id="mSet" type="button">Réglages</button>
   <button id="mDel" class="del" type="button">Supprimer le tableau</button>
@@ -572,7 +570,7 @@ html.noPill #strip::before{display:none}
     <div class="quick"><button class="btn" id="nlOff">Neutre</button><button class="btn" id="nlOn">Noël</button><button class="btn" id="nlHi">Hiver</button><button class="btn" id="nlPr">Printemps</button><button class="btn" id="nlEt">Été</button><button class="btn" id="nlAu">Automne</button></div><div id="tbBox"><p class="hint" style="margin-top:12px">Ce qui tombe</p><div class="quick"><button class="btn" id="tbOn">Avec</button><button class="btn" id="tbOff">Sans</button></div></div>
     <p class="hint" style="margin-top:20px">Repartir de zéro</p>
     <div class="quick"><button class="btn del" id="bWipe">Effacer toutes les cartes…</button></div>
-    <p class="hint" style="margin-top:20px">Version de l'appli : 31 déc. 20h30</p><p class="hint" id="duoInfo" hidden></p>
+    <p class="hint" style="margin-top:20px">Version de l'appli : 31 déc. 21h00</p><p class="hint" id="duoInfo" hidden></p>
   </div>
   <div class="acts"><button class="btn main" id="setX">Fermer</button></div>
 </dialog>
@@ -733,12 +731,6 @@ function terminePostit(id) {
   noteFin(); el.classList.add('part'); S.notes.splice(k, 1); save(); render();
   jeterPostit(cl, r.left + r.width / 2, r.top + r.height / 2, w, pr.left + pr.width * .5, pr.top + pr.height * .4);
   setTimeout(() => { if (!S.notes.some(n => n.id === id)) el.remove(); ajusteNotes(); }, 1150);
-  setTimeout(() => annulable('Post-it terminé', () => { S.notes.splice(Math.min(k, S.notes.length), 0, note); save(); render(); }), 5900);
-}
-function annulable(msg, fn) {
-  const t = h('div', { class: 'toast annul' }, msg, h('button', { type: 'button', onclick: () => { t.remove(); fn(); } }, 'Annuler'));
-  document.querySelectorAll('.toast.annul').forEach(e => e.remove());
-  document.body.append(t); setTimeout(() => t.remove(), 6000);
 }
 function jeterPostit(cl, cx, cy, w, px, py) {
   document.querySelectorAll('.party').forEach(e => e.remove()); cl.classList.remove('part');
